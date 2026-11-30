@@ -28,6 +28,6 @@ export default async function TechnicianRequestsPage({ searchParams }: { searchP
   if (sort !== "newest") params.set("sort", sort);
   const suffix = params.size ? `?${params.toString()}` : "";
 
-  const data = await dashboardFetch<{ bookings: Booking[]; counts: TechnicianBookingCounts }>(`bookings/technician${suffix}`, session.session.token);
+  const data = await dashboardFetch<{ bookings: Booking[]; counts: TechnicianBookingCounts }>(`bookings/technician${suffix}`);
   return <ManageRequestsOverview bookings={data.bookings} counts={data.counts} selectedStatus={status} search={search} sort={sort} />;
 }

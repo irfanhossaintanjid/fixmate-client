@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, ClipboardList, CreditCard, LayoutDashboard, Plus, UserRound, Wrench } from "lucide-react";
+import { BriefcaseBusiness, ClipboardCheck, ClipboardList, CreditCard, LayoutDashboard, Plus, UserRound, Users, Wrench } from "lucide-react";
 import type { UserRole } from "@/lib/roles";
 
 export const dashboardNav = {
@@ -15,5 +15,12 @@ export const dashboardNav = {
     { label: "Manage Requests", href: "/dashboard/technician/requests", icon: ClipboardList },
     { label: "Update Profile", href: "/dashboard/profile", icon: UserRound },
   ],
-  admin: [],
+  admin: [
+    { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+    { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
+    { label: "Service Approval", href: "/dashboard/admin/services", icon: ClipboardCheck },
+    { label: "All Bookings", href: "/dashboard/admin/bookings", icon: ClipboardList },
+    { label: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
+    { label: "Update Profile", href: "/dashboard/profile", icon: UserRound },
+  ],
 } satisfies Record<UserRole, { label: string; href: string; icon: typeof LayoutDashboard }[]>;

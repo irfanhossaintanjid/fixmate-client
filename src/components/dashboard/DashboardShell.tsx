@@ -82,7 +82,7 @@ export function DashboardShell({ user, children }: { user: DashboardUser; childr
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
               <Link href="/" className="font-medium text-muted-foreground transition hover:text-primary">Home</Link>
               <span aria-hidden="true" className="text-muted-foreground/60">/</span>
-              <span aria-current="page" className="truncate font-medium text-foreground">{pathname.startsWith("/dashboard/customer") ? "Customer Portal" : pathname.startsWith("/dashboard/technician") ? "Technician Portal" : pathname.startsWith("/dashboard/admin") ? "Admin Portal" : "Dashboard"}</span>
+              <span aria-current="page" className="truncate font-medium text-foreground">{pathname.startsWith("/dashboard/customer") ? "Customer Portal" : pathname.startsWith("/dashboard/technician") ? "Technician Portal" : pathname === "/dashboard/admin" ? "Admin Overview" : pathname.startsWith("/dashboard/admin") ? "Admin Portal" : "Dashboard"}</span>
             </nav>
             <div className="flex items-center gap-2">
               <ThemeToggle />

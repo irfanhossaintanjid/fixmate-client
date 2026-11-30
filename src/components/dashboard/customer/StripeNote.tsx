@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 export function StripeNote() {
   return (
@@ -12,7 +12,7 @@ export function StripeNote() {
           <p className="mt-1 max-w-3xl text-sm leading-6 text-white/75">FixMate charges you only after a technician marks your job as completed. Payments are processed securely by Stripe, and your card details are never stored on FixMate servers.</p>
         </div>
       </div>
-      <Button render={<Link href="/dashboard/customer/bookings" />} className="min-h-11 shrink-0 rounded-xl bg-[#5145CD] px-4 text-white hover:bg-[#6366F1] focus-visible:ring-2 focus-visible:ring-[#A5B4FC]">Go to My Bookings <ArrowRight className="size-4" aria-hidden="true" /></Button>
+      <Link href="/dashboard/customer/bookings" className={buttonVariants({ className: "min-h-11 shrink-0 rounded-xl bg-[#5145CD] px-4 text-white hover:bg-[#6366F1] focus-visible:ring-2 focus-visible:ring-[#A5B4FC]" })}>Go to My Bookings <ArrowRight className="size-4" aria-hidden="true" /></Link>
     </aside>
   );
 }

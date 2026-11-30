@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -23,19 +23,20 @@ function FilterControls({ total }: { total: number }) {
     router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
   }
 
-  useEffect(() => {
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
     const normalizedSearch = search.trim();
-    if (normalizedSearch === currentSearch) return;
-    const timeout = window.setTimeout(() => {
-      const params = new URLSearchParams(queryString);
-      if (normalizedSearch) params.set("search", normalizedSearch);
-      else params.delete("search");
-      params.delete("page");
-      const next = params.toString();
-      router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
-    }, 400);
-    return () => window.clearTimeout(timeout);
-  }, [search, currentSearch, pathname, queryString, router]);
+    setSearch(normalizedSearch);
+
+    const params = new URLSearchParams(queryString);
+    if (normalizedSearch) params.set("search", normalizedSearch);
+    else params.delete("search");
+    params.delete("page");
+
+    const next = params.toString();
+    router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+  }
 
   const activeFilters = [
     ["search", "Search", searchParams.get("search")],
@@ -48,17 +49,19 @@ function FilterControls({ total }: { total: number }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1.6fr)_repeat(3,minmax(130px,1fr))_auto]">
-        <label className="relative block min-w-0 sm:col-span-2 lg:col-span-1">
-          <span className="sr-only">Search by title or category</span>
+        <form onSubmit={handleSearchSubmit} role="search" className="relative block min-w-0 sm:col-span-2 lg:col-span-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by title or category"
             aria-label="Search by title or category"
-            className="h-11 rounded-xl border-border bg-background pl-9 text-sm focus-visible:ring-primary"
+            className="h-11 rounded-xl border-border bg-background pl-9 pr-20 text-sm focus-visible:ring-primary"
           />
-        </label>
+          <button type="submit" className="absolute right-0 top-0 h-11 rounded-r-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            Search
+          </button>
+        </form>
         <label className="block">
           <span className="sr-only">Category</span>
           <select aria-label="Category" value={searchParams.get("category") ?? "all"} onChange={(event) => replaceParam("category", event.target.value === "all" ? "" : event.target.value)} className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary">

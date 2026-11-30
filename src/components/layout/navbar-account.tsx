@@ -109,12 +109,12 @@ export function NavbarAccount({
     return mobile ? (
       <div className="grid gap-2 border-t border-border pt-4">
         <Link href="/sign-in" onClick={onNavigate} className={buttonVariants({ variant: "outline", className: "h-11 rounded-xl border-border text-foreground" })}>Sign In</Link>
-        <Link href="/sign-up" onClick={onNavigate} className={buttonVariants({ className: "h-11 rounded-xl bg-primary text-primary-foreground hover:bg-[#4338A8]" })}>Sign Up</Link>
+        <Link href="/sign-up" onClick={onNavigate} className={buttonVariants({ className: "h-11 rounded-xl bg-primary text-primary-foreground hover:bg-[#4338A8] dark:hover:bg-[#C4BFFF]" })}>Sign Up</Link>
       </div>
     ) : (
       <div className="flex items-center gap-3">
         <Link href="/sign-in" className="rounded-lg px-2 py-2 text-sm font-medium text-foreground transition hover:text-accent">Sign In</Link>
-        <Link href="/sign-up" className={buttonVariants({ className: "h-10 rounded-xl bg-primary px-5 text-primary-foreground shadow-sm shadow-primary/15 hover:bg-[#4338A8]" })}>Sign Up</Link>
+        <Link href="/sign-up" className={buttonVariants({ className: "h-10 rounded-xl bg-primary px-5 text-primary-foreground shadow-sm shadow-primary/15 hover:bg-[#4338A8] dark:hover:bg-[#C4BFFF]" })}>Sign Up</Link>
       </div>
     );
   }

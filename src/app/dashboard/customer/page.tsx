@@ -12,7 +12,7 @@ export default async function CustomerOverviewPage() {
   const session = await getDashboardSession();
   if (!session) return null;
 
-  const summary = await dashboardFetch<BookingSummary>("bookings/my/summary", session.session.token);
+  const summary = await dashboardFetch<BookingSummary>("bookings/my/summary");
   const firstName = session.user.name?.trim().split(/\s+/)[0] || "there";
 
   return (

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Eye, Mail, MapPin, Phone, UserRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BookingWorkflowActions } from "@/components/dashboard/technician/requests/BookingWorkflowActions";
@@ -82,7 +82,7 @@ function DetailsButton({ booking, fullWidth = false }: { booking: Booking; fullW
 
 function EmptyResults({ selectedStatus, search }: { selectedStatus: "all" | BookingStatus; search: string }) {
   const noData = selectedStatus === "all" && !search;
-  return <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-5 py-10 text-center"><span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MapPin className="size-6" aria-hidden="true" /></span><h2 className="mt-4 text-lg font-semibold text-foreground">{noData ? "No Repair Requests Yet" : "No Matching Requests"}</h2><p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">{noData ? "Customer repair requests assigned to your services will appear here." : "Try changing your search term or status filter."}</p>{noData ? <Button render={<Link href="/dashboard/technician/my-services" />} className="mt-5 min-h-11 rounded-xl bg-primary px-5 text-primary-foreground hover:bg-[#4338A8]">View My Services</Button> : <Button render={<Link href="/dashboard/technician/requests" />} variant="outline" className="mt-5 min-h-11 rounded-xl px-5">Clear filters</Button>}</div>;
+  return <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-5 py-10 text-center"><span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MapPin className="size-6" aria-hidden="true" /></span><h2 className="mt-4 text-lg font-semibold text-foreground">{noData ? "No Repair Requests Yet" : "No Matching Requests"}</h2><p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">{noData ? "Customer repair requests assigned to your services will appear here." : "Try changing your search term or status filter."}</p>{noData ? <Link href="/dashboard/technician/my-services" className={buttonVariants({ className: "mt-5 min-h-11 rounded-xl bg-primary px-5 text-primary-foreground hover:bg-[#4338A8]" })}>View My Services</Link> : <Link href="/dashboard/technician/requests" className={buttonVariants({ variant: "outline", className: "mt-5 min-h-11 rounded-xl px-5" })}>Clear filters</Link>}</div>;
 }
 
 function Info({ label, children }: { label: string; children: React.ReactNode }) {

@@ -13,7 +13,7 @@ export default async function TechnicianOverviewPage() {
   const session = await getDashboardSession();
   if (!session) return null;
 
-  const data = await dashboardFetch<TechnicianOverviewData>("technician/dashboard/overview", session.session.token);
+  const data = await dashboardFetch<TechnicianOverviewData>("technician/dashboard/overview");
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">

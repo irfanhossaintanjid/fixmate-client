@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
@@ -10,6 +11,10 @@ const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+export const googleOAuthEnabled = Boolean(googleClientId && googleClientSecret);
 
 const isAllowedRole = (role: unknown): role is "customer" | "technician" =>
   role === "customer" || role === "technician";
@@ -33,6 +38,30 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+      // Keep implicit linking limited to an already verified local account.
+      // Users whose email/password account is unverified can link Google after signing in.
+      requireLocalEmailVerified: true,
+      allowDifferentEmails: false,
+    },
+  },
+  plugins: [
+    jwt({
+      disableSettingJwtHeader: true,
+      jwks: {
+        keyPairConfig: { alg: "EdDSA", crv: "Ed25519" },
+      },
+      jwt: {
+        issuer: process.env.BETTER_AUTH_URL?.trim(),
+        audience: process.env.BETTER_AUTH_URL?.trim(),
+        expirationTime: "15m",
+        definePayload: ({ user }) => ({ email: user.email }),
+      },
+    }),
+  ],
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
@@ -78,21 +107,34 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (user) => ({
-          data: {
-            ...user,
-            role: isAllowedRole(user.role) ? user.role : "customer",
-            image: isTrustedProfileImage(user.image) ? user.image : null,
-          },
-        }),
+        before: async (user, context) => {
+          // Preserve the selected customer/technician role for Google sign-up.
+          // OAuth additionalData is client supplied, so only accept the same
+          // allowlisted roles used by email sign-up.
+          const oauthState = context?.path === "/callback/:id" ? await getOAuthState() : null;
+          const requestedRole = isAllowedRole(oauthState?.signupRole)
+            ? oauthState.signupRole
+            : user.role;
+
+          return {
+            data: {
+              ...user,
+              role: isAllowedRole(requestedRole) ? requestedRole : "customer",
+              image: isTrustedProfileImage(user.image) ? user.image : null,
+            },
+          };
+        },
       },
     },
   },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-    },
-  },
+  socialProviders: googleOAuthEnabled
+    ? {
+        google: {
+          clientId: googleClientId!,
+          clientSecret: googleClientSecret!,
+          prompt: "select_account",
+        },
+      }
+    : {},
 
 });

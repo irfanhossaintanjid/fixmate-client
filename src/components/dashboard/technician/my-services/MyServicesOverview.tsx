@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Plus, Search, Store, Wrench, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { MyServicesStats } from "@/components/dashboard/technician/my-services/MyServicesStats";
@@ -34,14 +34,14 @@ export function MyServicesOverview({ services }: { services: TechnicianService[]
   }, [services, status, category, query]);
   const resetFilters = () => { setStatus("all"); setCategory("all"); setQuery(""); };
 
-  return <div className="mx-auto w-full max-w-[1480px] space-y-5">
+  return <main className="mx-auto w-full max-w-[1480px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div className="min-w-0">
         <p className="text-[11px] font-bold uppercase tracking-[.12em] text-primary">Catalog Management <span className="px-1 text-accent">•</span><span className="normal-case tracking-normal text-muted-foreground">Live Inventory</span></p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">My Services</h1>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">Manage your active repair offerings, review administrative approvals, and control marketplace availability.</p>
       </div>
-      <Button render={<Link href="/dashboard/technician/add-service" />} className="min-h-11 shrink-0 rounded-xl bg-primary px-4 text-primary-foreground shadow-sm hover:bg-[#4338A8]"><Plus className="size-4" aria-hidden="true" /> Add New Service</Button>
+      <Link href="/dashboard/technician/add-service" className={buttonVariants({ className: "min-h-11 shrink-0 rounded-xl bg-primary px-4 text-primary-foreground shadow-sm hover:bg-[#4338A8]" })}><Plus className="size-4" aria-hidden="true" /> Add New Service</Link>
     </header>
 
     <MyServicesStats services={services} />
@@ -90,7 +90,7 @@ export function MyServicesOverview({ services }: { services: TechnicianService[]
     </>}
 
     {services.length > 0 && <div className="flex flex-col gap-3 rounded-2xl border border-primary/10 bg-primary/[.045] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"><div className="flex items-start gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Store className="size-4" aria-hidden="true" /></span><div><p className="text-sm font-semibold text-foreground">Marketplace Availability</p><p className="mt-0.5 max-w-3xl text-xs leading-5 text-muted-foreground">Only services marked available and approved by an admin appear to customers. Pending and rejected services remain hidden until approval.</p></div></div><Button type="button" variant="outline" onClick={() => router.refresh()} className="min-h-10 shrink-0 rounded-xl bg-card">Refresh listings <ArrowUpRight className="size-4" aria-hidden="true" /></Button></div>}
-  </div>;
+  </main>;
 }
 
 function ServiceThumbnail({ service }: { service: TechnicianService }) {

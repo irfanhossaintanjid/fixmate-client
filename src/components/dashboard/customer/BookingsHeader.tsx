@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 export function BookingsHeader({ count }: { count: number }) {
   return (
@@ -12,7 +12,7 @@ export function BookingsHeader({ count }: { count: number }) {
         </div>
         <p className="mt-1 text-sm text-muted-foreground">Follow every repair request from start to payment.</p>
       </div>
-      <Button render={<Link href="/services" />} className="min-h-11 w-full rounded-xl bg-primary px-4 text-primary-foreground hover:bg-[#4338A8] sm:w-auto"><Plus className="size-4" aria-hidden="true" />New Repair Request <ArrowRight className="size-4" aria-hidden="true" /></Button>
+      <Link href="/services" className={buttonVariants({ className: "min-h-11 w-full rounded-xl bg-primary px-4 text-primary-foreground hover:bg-[#4338A8] sm:w-auto" })}><Plus className="size-4" aria-hidden="true" />New Repair Request <ArrowRight className="size-4" aria-hidden="true" /></Link>
     </header>
   );
 }

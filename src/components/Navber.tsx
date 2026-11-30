@@ -48,7 +48,7 @@ export default function Navber() {
   const closeMobileMenu = () => setMobileOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 shadow-[0_2px_10px_rgba(24,17,43,0.035)] backdrop-blur supports-[backdrop-filter]:bg-background/90">
+    <header className="sticky top-0 z-50 border-b border-border bg-white/95 shadow-[0_2px_10px_rgba(24,17,43,0.035)] backdrop-blur supports-[backdrop-filter]:bg-white/90 dark:bg-[#18112B]/95 dark:supports-[backdrop-filter]:bg-[#18112B]/90">
       <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
         <Link href="/" className="inline-flex shrink-0 items-center gap-2.5" aria-label="FixMate home">
           <BrandMark />

@@ -1,63 +1,10 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ServiceCard, type ServiceCardProps } from "@/components/ui/service-card";
-
-const sampleServices: ServiceCardProps[] = [
-  {
-    title: "Phone Screen & Battery Repair",
-    category: "Smartphone",
-    kind: "phone",
-    mode: "Repair options vary",
-    price: "Price on request",
-    technician: "Technician details shown with listing",
-    location: "Service area varies by provider",
-  },
-  {
-    title: "Laptop Hardware & Diagnostics",
-    category: "Laptop & PC",
-    kind: "laptop",
-    mode: "Repair options vary",
-    price: "Price on request",
-    technician: "Technician details shown with listing",
-    location: "Service area varies by provider",
-  },
-  {
-    title: "Air Conditioner Service & Repair",
-    category: "Air Conditioner",
-    kind: "ac",
-    mode: "Repair options vary",
-    price: "Price on request",
-    technician: "Technician details shown with listing",
-    location: "Service area varies by provider",
-  },
-  {
-    title: "Refrigerator Repair & Diagnostics",
-    category: "Refrigerator",
-    kind: "fridge",
-    mode: "Repair options vary",
-    price: "Price on request",
-    technician: "Technician details shown with listing",
-    location: "Service area varies by provider",
-  },
-  {
-    title: "Television Display & Audio Repair",
-    category: "Television",
-    kind: "tv",
-    mode: "Repair options vary",
-    price: "Price on request",
-    technician: "Technician details shown with listing",
-    location: "Service area varies by provider",
-  },
-  {
-    title: "Washing Machine Repair & Servicing",
-    category: "Washing Machine",
-    kind: "washer",
-    mode: "Repair options vary",
-    price: "Price on request",
-    technician: "Technician details shown with listing",
-    location: "Service area varies by provider",
-  },
-];
+import { ServicesGrid } from "@/components/services/ServicesGrid";
+import { getServices } from "@/lib/api/services";
+import type { Service } from "@/types/service";
 
 export function FeaturedServices() {
   return (
@@ -75,11 +22,9 @@ export function FeaturedServices() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {sampleServices.map((service) => (
-            <ServiceCard key={service.kind} {...service} />
-          ))}
-        </div>
+        <Suspense fallback={<PopularServicesSkeleton />}>
+          <PopularServicesList />
+        </Suspense>
 
         <div className="mt-8 flex justify-center">
           <Link
@@ -92,5 +37,48 @@ export function FeaturedServices() {
         </div>
       </div>
     </section>
+  );
+}
+
+async function PopularServicesList() {
+  // Service results are intentionally fresh and may invoke time-dependent API code.
+  // Defer this uncached section until request time under Cache Components.
+  await connection();
+
+  let services: Service[] = [];
+  try {
+    const result = await getServices({ sort: "newest", page: "1", limit: "6" });
+    services = result.services.slice(0, 6);
+  } catch {
+    // Keep the homepage usable while the services API is unavailable.
+  }
+
+  if (!services.length) {
+    return (
+      <p className="rounded-2xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground">
+        No approved services are available right now. Please check back soon.
+      </p>
+    );
+  }
+
+  return <ServicesGrid services={services} />;
+}
+
+function PopularServicesSkeleton() {
+  return (
+    <div role="status" aria-label="Loading popular services" className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="aspect-[16/10] animate-pulse bg-muted" />
+          <div className="space-y-3 p-4 sm:p-5">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+            <div className="h-3 w-full animate-pulse rounded bg-muted" />
+            <div className="h-9 animate-pulse rounded bg-muted" />
+          </div>
+        </div>
+      ))}
+      <span className="sr-only">Loading popular repair services</span>
+    </div>
   );
 }

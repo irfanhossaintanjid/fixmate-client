@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { getDashboardApiToken } from "@/lib/dashboard/server-api";
 
 export type ProfileFields = {
   name: string;
@@ -27,6 +28,8 @@ type UpdateProfileResult = { ok: true; profile: SavedProfile } | { ok: false; me
 export async function updateProfile(fields: ProfileFields): Promise<UpdateProfileResult> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { ok: false, message: "Please sign in to update your profile." };
+  const token = await getDashboardApiToken();
+  if (!token) return { ok: false, message: "Please sign in to update your profile." };
 
   const baseUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "");
   if (!baseUrl) return { ok: false, message: "Profile updates are temporarily unavailable." };
@@ -43,7 +46,7 @@ export async function updateProfile(fields: ProfileFields): Promise<UpdateProfil
     const response = await fetch(`${baseUrl}/api/users/profile`, {
       method: "PATCH",
       headers: {
-        Authorization: `Bearer ${session.session.token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),

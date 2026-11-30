@@ -18,9 +18,9 @@ import { getDashboardPath } from "@/lib/roles";
 import { isInternalRedirect, validateSignUp, validateSignUpField, type SignUpErrors, type SignUpValues } from "@/lib/validation/auth";
 import { uploadImage } from "@/lib/uploadImage";
 
-type SignUpFormProps = { redirectTo?: string; queryString: string; showGoogleSignIn?: boolean };
+type SignUpFormProps = { redirectTo?: string; queryString: string; showGoogleSignIn?: boolean; googleError?: string };
 
-export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false }: SignUpFormProps) {
+export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, googleError }: SignUpFormProps) {
   const router = useRouter();
   const [role, setRole] = useState<SignUpRole>("customer");
   const [values, setValues] = useState<SignUpValues>({ name: "", email: "", password: "" });
@@ -29,7 +29,12 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false }
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
   const [submissionStage, setSubmissionStage] = useState<"idle" | "uploading" | "creating">("idle");
   const isSubmitting = submissionStage !== "idle";
-  const googleDestination = isInternalRedirect(redirectTo) ? redirectTo : getDashboardPath("customer");
+  const googleDestination = isInternalRedirect(redirectTo) ? redirectTo : getDashboardPath(role);
+  const googleErrorParams = new URLSearchParams(queryString);
+  googleErrorParams.delete("googleError");
+  googleErrorParams.delete("error");
+  const googleErrorQuery = googleErrorParams.toString();
+  const googleErrorDestination = googleErrorQuery ? `/sign-up?${googleErrorQuery}` : "/sign-up";
 
   function updateValue(field: keyof SignUpValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -103,7 +108,12 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false }
 
   async function handleGoogleSignIn() {
     try {
-      const result = await authClient.signIn.social({ provider: "google", callbackURL: googleDestination });
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: googleDestination,
+        errorCallbackURL: googleErrorDestination,
+        additionalData: { signupRole: role },
+      });
       if (result.error) {
         toast.add({ title: "Unable to continue with Google", description: "Something went wrong. Please try again.", type: "error" });
       }
@@ -132,6 +142,14 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false }
           <p className="mt-2 text-sm text-muted-foreground">Choose how you want to use FixMate.</p>
         </div>
       </div>
+
+      {googleError && (
+        <div role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-200">
+          {googleError === "account_not_linked"
+            ? "This email already has a FixMate account. Sign in with your password, then connect Google from Update Profile."
+            : "Google sign-up could not be completed. Please try again."}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate>
         <fieldset disabled={isSubmitting} className="space-y-4 border-0 p-0">

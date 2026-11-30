@@ -45,7 +45,7 @@ export function TechnicianStats({ data }: { data: TechnicianOverviewData }) {
   return (
     <section aria-label="Technician statistics" className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <TechnicianStatCard title="Total Services" value={data.services.total} description="All your registered repair services." label="View Services" href="/dashboard/technician/my-services" icon={Wrench} tone="indigo" />
-      <TechnicianStatCard title="Approved Services" value={data.services.approved} description="Services approved and available for customers." label="View Approved Services" href="/dashboard/technician/my-services" icon={BadgeCheck} tone="green" />
+      <TechnicianStatCard title="Approved Services" value={data.services.approved} description="Listings that have passed admin approval." label="View Approved Services" href="/dashboard/technician/my-services" icon={BadgeCheck} tone="green" />
       <TechnicianStatCard title="Pending Requests" value={data.bookings.byStatus.requested} description="Customer requests awaiting your response." label="Manage Requests" href="/dashboard/technician/requests" icon={ClipboardList} tone="amber" />
     </section>
   );

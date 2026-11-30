@@ -4,7 +4,7 @@ import { AddServiceForm } from "@/components/dashboard/technician/AddServiceForm
 import { ApprovalNotice } from "@/components/dashboard/technician/ApprovalNotice";
 import { SubmissionGuidelines } from "@/components/dashboard/technician/SubmissionGuidelines";
 import { TechnicianInfoCard } from "@/components/dashboard/technician/TechnicianInfoCard";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { getDashboardSession } from "@/lib/dashboard/server-api";
 
 export const metadata = { title: "Add a Service | FixMate" };
@@ -22,7 +22,7 @@ export default async function AddTechnicianServicePage() {
         </nav>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1"><h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Add New Service</h1><p className="max-w-2xl text-sm leading-6 text-muted-foreground">Showcase your repair expertise and help customers find the right service for their devices.</p></div>
-          <Button render={<Link href="/dashboard/technician/my-services" />} variant="outline" className="min-h-11 w-fit rounded-xl px-4"><ChevronLeft className="size-4" aria-hidden="true" /> Back to My Services</Button>
+          <Link href="/dashboard/technician/my-services" className={buttonVariants({ variant: "outline", className: "min-h-11 w-fit rounded-xl px-4" })}><ChevronLeft className="size-4" aria-hidden="true" /> Back to My Services</Link>
         </div>
       </header>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">

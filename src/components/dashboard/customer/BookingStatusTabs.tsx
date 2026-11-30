@@ -7,6 +7,8 @@ const tabs = [
   { label: "Accepted", value: "accepted" },
   { label: "In Progress", value: "in-progress" },
   { label: "Completed", value: "completed" },
+  { label: "Rejected", value: "rejected" },
+  { label: "Cancelled", value: "cancelled" },
 ] as const;
 
 export function BookingStatusTabs({ counts, selected }: { counts: BookingCounts; selected: string }) {

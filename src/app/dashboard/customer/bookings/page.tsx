@@ -9,12 +9,14 @@ import type { Booking, BookingCounts, BookingHighlights as BookingHighlightsData
 
 export const metadata = { title: "My Bookings | FixMate" };
 
-const allowedStatuses = ["requested", "accepted", "in-progress", "completed"] as const;
+const allowedStatuses = ["requested", "accepted", "in-progress", "completed", "rejected", "cancelled"] as const;
 const statusLabels: Record<(typeof allowedStatuses)[number], string> = {
   requested: "Requested",
   accepted: "Accepted",
   "in-progress": "In Progress",
   completed: "Completed",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
 };
 
 type BookingsResponse = {
@@ -33,7 +35,7 @@ export default async function CustomerBookingsPage({ searchParams }: { searchPar
   if (!session) return null;
 
   const query = status === "all" ? "" : `?status=${encodeURIComponent(status)}`;
-  const data = await dashboardFetch<BookingsResponse>(`bookings/my${query}`, session.session.token);
+  const data = await dashboardFetch<BookingsResponse>(`bookings/my${query}`);
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">

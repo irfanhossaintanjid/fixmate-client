@@ -7,6 +7,6 @@ export const metadata = { title: "My Services | FixMate" };
 export default async function TechnicianServicesPage() {
   const session = await getDashboardSession();
   if (!session) return null;
-  const result = await dashboardFetch<{ services: TechnicianService[] }>("services/technician", session.session.token);
+  const result = await dashboardFetch<{ services: TechnicianService[] }>("services/technician");
   return <MyServicesOverview services={result.services} />;
 }

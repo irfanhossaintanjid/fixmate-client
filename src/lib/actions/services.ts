@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { getDashboardApiToken } from "@/lib/dashboard/server-api";
 import type { ServiceCategory, ServiceMode } from "@/types/service";
 
 export type NewServiceFields = {
@@ -23,6 +24,8 @@ export async function createTechnicianService(fields: NewServiceFields): Promise
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { ok: false, message: "Please sign in to continue." };
   if (session.user.role !== "technician") return { ok: false, message: "Only technicians can create services." };
+  const token = await getDashboardApiToken();
+  if (!token) return { ok: false, message: "Please sign in to continue." };
 
   const baseUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "");
   if (!baseUrl) return { ok: false, message: "Service submission is temporarily unavailable." };
@@ -31,7 +34,7 @@ export async function createTechnicianService(fields: NewServiceFields): Promise
     const response = await fetch(`${baseUrl}/api/services`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${session.session.token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(fields),
@@ -60,6 +63,8 @@ async function technicianApiRequest(id: string, method: "PATCH" | "DELETE", body
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { ok: false, message: "Please sign in to continue." };
   if (session.user.role !== "technician") return { ok: false, message: "Only technicians can manage services." };
+  const token = await getDashboardApiToken();
+  if (!token) return { ok: false, message: "Please sign in to continue." };
 
   const baseUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "");
   if (!baseUrl) return { ok: false, message: "Service management is temporarily unavailable." };
@@ -69,7 +74,7 @@ async function technicianApiRequest(id: string, method: "PATCH" | "DELETE", body
     const response = await fetch(`${baseUrl}/api/services/${id}`, {
       method,
       headers: {
-        Authorization: `Bearer ${session.session.token}`,
+        Authorization: `Bearer ${token}`,
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

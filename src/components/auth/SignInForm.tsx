@@ -13,19 +13,28 @@ import { authClient } from "@/lib/auth-client";
 import { getDashboardPath } from "@/lib/roles";
 import { isInternalRedirect } from "@/lib/validation/auth";
 
-type SignInFormProps = { redirectTo?: string; queryString: string; showGoogleSignIn?: boolean };
+type SignInFormProps = { redirectTo?: string; queryString: string; showGoogleSignIn?: boolean; googleError?: string };
 
-export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false }: SignInFormProps) {
+export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, googleError }: SignInFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [attemptError, setAttemptError] = useState("");
+  const [attemptError, setAttemptError] = useState(() => googleError === "account_not_linked"
+    ? "This email already has a FixMate account. Sign in with your password, then connect Google from Update Profile."
+    : googleError
+      ? "Google sign-in could not be completed. Please try again."
+      : "");
   const [submitting, setSubmitting] = useState(false);
 
   const signUpHref = queryString ? `/sign-up?${queryString}` : "/sign-up";
   const googleDestination = isInternalRedirect(redirectTo) ? redirectTo : "/";
+  const googleErrorParams = new URLSearchParams(queryString);
+  googleErrorParams.delete("googleError");
+  googleErrorParams.delete("error");
+  const googleErrorQuery = googleErrorParams.toString();
+  const googleErrorDestination = googleErrorQuery ? `/sign-in?${googleErrorQuery}` : "/sign-in";
 
   function validateEmail() {
     const message = !email.trim()
@@ -78,7 +87,11 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false }
   async function handleGoogleSignIn() {
     setAttemptError("");
     try {
-      const result = await authClient.signIn.social({ provider: "google", callbackURL: googleDestination });
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: googleDestination,
+        errorCallbackURL: googleErrorDestination,
+      });
       if (result.error) setAttemptError("Unable to continue with Google. Please try again.");
     } catch {
       setAttemptError("Unable to continue with Google. Please try again.");

@@ -28,7 +28,7 @@ export function NavbarLinks({
             "inline-flex items-center rounded-xl text-sm font-medium transition-colors",
             mobile ? "min-h-12 w-full px-4" : "min-h-10 px-3.5",
             isActive(item.href)
-              ? "bg-secondary text-primary"
+              ? "bg-[#F2F0FA] text-[#5145CD] dark:bg-[#312E45] dark:text-[#A5B4FC]"
               : "text-muted-foreground hover:bg-secondary/70 hover:text-accent",
           ].join(" ")}
         >

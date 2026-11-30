@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { CheckCircle2, CircleAlert, ReceiptText } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { getDashboardSession, dashboardFetch } from "@/lib/dashboard/server-api";
+import { getDashboardSession, dashboardPost } from "@/lib/dashboard/server-api";
 import { getDashboardPath } from "@/lib/roles";
 import { formatCurrency } from "@/lib/dashboard/format";
 
@@ -26,7 +26,10 @@ async function PaymentSuccessContent({ searchParams }: { searchParams: SearchPar
   let payment: { amount: number; transactionId: string } | null = null;
   if (sessionId && sessionId.startsWith("cs_")) {
     try {
-      payment = await dashboardFetch<{ amount: number; transactionId: string }>(`payments/verify?session_id=${encodeURIComponent(sessionId)}`, session.session.token);
+      payment = await dashboardPost<{ amount: number; transactionId: string }>(
+        "payments/checkout-verify",
+        { sessionId },
+      );
     } catch {
       payment = null;
     }
@@ -42,7 +45,7 @@ async function PaymentSuccessContent({ searchParams }: { searchParams: SearchPar
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground">{payment ? "Payment confirmed" : "Payment not confirmed"}</h1>
         <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">{payment ? "Your repair payment has been recorded. You can see it in your payment history." : "We couldn’t verify this payment session. Your booking will remain available in My Bookings."}</p>
         {payment && <div className="mt-6 w-full rounded-2xl border border-border bg-muted/30 p-4 text-left"><p className="flex items-center gap-2 text-sm font-semibold text-foreground"><ReceiptText className="size-4 text-primary" />Payment details</p><div className="mt-3 flex justify-between gap-3 text-sm"><span className="text-muted-foreground">Amount</span><span className="font-semibold text-foreground">{formatCurrency(payment.amount)}</span></div><div className="mt-2 flex flex-col gap-1 text-sm"><span className="text-muted-foreground">Transaction ID</span><code className="break-all font-mono text-xs text-foreground">{payment.transactionId}</code></div></div>}
-        <Button render={<Link href="/dashboard/customer/bookings" />} className="mt-6 min-h-11 w-full rounded-xl bg-primary text-primary-foreground hover:bg-[#4338A8]">Back to My Bookings</Button>
+        <Link href="/dashboard/customer/bookings" className={buttonVariants({ className: "mt-6 min-h-11 w-full rounded-xl bg-primary text-primary-foreground hover:bg-[#4338A8]" })}>Back to My Bookings</Link>
       </CardContent>
     </Card>
   </main>;

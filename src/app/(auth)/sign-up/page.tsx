@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 import { SignUpForm } from "@/components/auth/SignUpForm";
-import { auth } from "@/lib/auth";
+import { auth, googleOAuthEnabled } from "@/lib/auth";
 import { getDashboardPath } from "@/lib/roles";
 
 export const instant = false;
@@ -27,7 +27,8 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
       <SignUpForm
         redirectTo={typeof params.redirect === "string" ? params.redirect : undefined}
         queryString={query.toString()}
-        showGoogleSignIn={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)}
+        showGoogleSignIn={googleOAuthEnabled}
+        googleError={typeof params.error === "string" ? params.error : typeof params.googleError === "string" ? params.googleError : undefined}
       />
     </AuthSplitLayout>
   );

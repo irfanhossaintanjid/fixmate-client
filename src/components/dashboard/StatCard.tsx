@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
-export function StatCard({ title, value, detail, badge = "Summary", icon: Icon, captionIcon, tone = "indigo" }: {
+export function StatCard({ title, value, detail, badge, icon: Icon, captionIcon, tone = "indigo" }: {
   title: string;
   value: number | string;
   detail: string;
@@ -21,7 +21,7 @@ export function StatCard({ title, value, detail, badge = "Summary", icon: Icon, 
     <Card className="h-full min-h-[140px] rounded-2xl border border-border bg-card shadow-sm">
       <CardContent className="flex h-full flex-col justify-between gap-4 p-5 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0"><p className="text-sm font-medium text-muted-foreground">{title}</p><div className="mt-1.5 flex items-center gap-2"><p className="text-3xl font-bold tracking-tight text-foreground tabular-nums">{value}</p><span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${color.pill}`}>{badge}</span></div></div>
+          <div className="min-w-0"><p className="text-sm font-medium text-muted-foreground">{title}</p><div className="mt-1.5 flex items-center gap-2"><p className="text-3xl font-bold tracking-tight text-foreground tabular-nums">{value}</p>{badge ? <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${color.pill}`}>{badge}</span> : null}</div></div>
           <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${color.tile}`}><Icon className="size-5" aria-hidden="true" /></span>
         </div>
         <p className="flex items-center gap-2 text-xs leading-5 text-muted-foreground"><CaptionIcon className={`size-3.5 shrink-0 ${color.caption}`} aria-hidden="true" />{detail}</p>

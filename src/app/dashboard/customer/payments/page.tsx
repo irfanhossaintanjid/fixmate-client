@@ -17,7 +17,7 @@ export default async function CustomerPaymentsPage() {
   const session = await getDashboardSession();
   if (!session) return null;
 
-  const data = await dashboardFetch<PaymentHistoryResponse>("payments/my", session.session.token);
+  const data = await dashboardFetch<PaymentHistoryResponse>("payments/my");
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">

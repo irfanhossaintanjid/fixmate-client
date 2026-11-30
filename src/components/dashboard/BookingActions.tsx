@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/components/ui/toast";
 import type { Booking } from "@/lib/dashboard/types";
-import { PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { cancelCustomerBooking, createCustomerCheckoutSession } from "@/lib/actions/bookings";
 import { ServiceThumbnail } from "@/components/dashboard/ServiceThumbnail";
 import { formatCurrency, formatDate } from "@/lib/dashboard/format";
@@ -111,6 +111,5 @@ export function BookingActions({ booking, onChanged, fullWidth = false }: { book
       {busy ? <><LoaderCircle className="animate-spin" /> Starting…</> : "Pay Now"}
     </Button>
   );
-  if (booking.status === "completed" && booking.paymentStatus === "paid") return <PaymentBadge status="paid" />;
   return null;
 }

@@ -34,7 +34,7 @@ function BookingRow({ booking }: { booking: Booking }) {
       <TableCell className="px-3"><Price booking={booking} /></TableCell>
       <TableCell className="px-3"><StatusBadge status={booking.status} /></TableCell>
       <TableCell className="px-3"><PaymentState booking={booking} /></TableCell>
-      <TableCell className="px-3 text-right">{booking.status === "requested" || (booking.status === "completed" && (booking.paymentStatus === "unpaid" || booking.paymentStatus === "paid")) ? <BookingActions booking={booking} /> : null}</TableCell>
+      <TableCell className="px-3 text-right">{booking.status === "requested" || (booking.status === "completed" && booking.paymentStatus === "unpaid") ? <BookingActions booking={booking} /> : null}</TableCell>
     </TableRow>
   );
 }
