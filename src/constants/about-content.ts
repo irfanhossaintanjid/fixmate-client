@@ -54,7 +54,7 @@ export const whyChooseFixMate: {
   icon: IconName;
 }[] = [
   {
-    title: "Verified Professionals",
+    title: "Admin-reviewed Services",
     description:
       "Technician services are reviewed and approved by an admin before they appear on the platform.",
     icon: "BadgeCheck",

@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { updateTechnicianService } from "@/lib/actions/services";
 import { validateServiceField, validateServiceForm, type ServiceFormErrors, type ServiceFormField, type ServiceFormValues } from "@/lib/validation/service";
-import { uploadImage } from "@/lib/uploadImage";
+import { uploadImage } from "@/lib/api/upload-image";
 import { serviceCategories, type ServiceCategory, type ServiceMode, type TechnicianService } from "@/types/service";
 
 function serviceValues(service: TechnicianService): ServiceFormValues {

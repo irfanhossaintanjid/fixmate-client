@@ -23,6 +23,9 @@ export function ServicesGrid({ services }: { services: Service[] }) {
           mode={service.serviceMode}
           price={`$${service.basePrice.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}
           technician={service.technicianName}
+          technicianPlan={service.technicianPlan}
+          averageRating={service.averageRating}
+          reviewCount={service.reviewCount}
           location={service.serviceArea}
           image={service.image}
           serviceId={service.id}

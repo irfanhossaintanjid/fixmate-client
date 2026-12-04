@@ -11,13 +11,14 @@ import { NavbarLinks } from "@/components/layout/navbar-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPath } from "@/lib/roles";
 
 function subscribeToHash(callback: () => void) {
   window.addEventListener("hashchange", callback);
   return () => window.removeEventListener("hashchange", callback);
 }
 
-export default function Navber() {
+export default function Navbar() {
   const pathname = usePathname();
   const activeHash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => "");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -35,13 +36,8 @@ export default function Navber() {
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/" && !activeHash;
     if (href === "/services") return pathname.startsWith("/services");
-    if (href === "/#about") return pathname === "/" && activeHash === "#about";
-    if (href === "/about#how-it-works") {
-      return pathname === "/about" && activeHash === "#how-it-works";
-    }
-    if (href === "/about") {
-      return pathname === "/about" && activeHash !== "#how-it-works";
-    }
+    if (href === "/about") return pathname === "/about";
+    if (href === "/how-it-works") return pathname === "/how-it-works";
     return false;
   };
 
@@ -57,6 +53,14 @@ export default function Navber() {
 
         <nav aria-label="Main navigation" className="hidden items-center justify-center gap-1 lg:flex">
           <NavbarLinks isActive={isActive} />
+          {user ? (
+            <Link
+              href={getDashboardPath(user.role)}
+              className="inline-flex min-h-10 items-center rounded-xl px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Dashboard
+            </Link>
+          ) : null}
         </nav>
 
         <div className="hidden items-center justify-end gap-2 lg:flex">

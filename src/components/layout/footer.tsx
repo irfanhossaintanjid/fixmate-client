@@ -5,7 +5,7 @@ import { BrandMark } from "@/components/layout/brand-mark";
 const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Browse services", href: "/services" },
-  { label: "How it works", href: "/about#how-it-works" },
+  { label: "How it works", href: "/how-it-works#how-it-works" },
   { label: "About FixMate", href: "/about" },
 ];
 

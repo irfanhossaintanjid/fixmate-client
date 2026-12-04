@@ -81,7 +81,7 @@ function wrapSlide(index: number) {
   return (index + slideCount) % slideCount;
 }
 
-export function HeroSection({ howItWorksHref = "/about#how-it-works" }: { howItWorksHref?: string }) {
+export function HeroSection({ howItWorksHref = "/how-it-works#how-it-works" }: { howItWorksHref?: string }) {
   const router = useRouter();
   const [activeIndex, setActiveIndex] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");

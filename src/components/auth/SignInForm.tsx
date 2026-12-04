@@ -27,6 +27,7 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
       ? "Google sign-in could not be completed. Please try again."
       : "");
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const signUpHref = queryString ? `/sign-up?${queryString}` : "/sign-up";
   const googleDestination = isInternalRedirect(redirectTo) ? redirectTo : "/";
@@ -54,6 +55,7 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting || googleSubmitting) return;
     setAttemptError("");
     const emailError = validateEmail();
     const passwordError = validatePassword();
@@ -85,7 +87,9 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
   }
 
   async function handleGoogleSignIn() {
+    if (googleSubmitting || submitting) return;
     setAttemptError("");
+    setGoogleSubmitting(true);
     try {
       const result = await authClient.signIn.social({
         provider: "google",
@@ -95,6 +99,8 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
       if (result.error) setAttemptError("Unable to continue with Google. Please try again.");
     } catch {
       setAttemptError("Unable to continue with Google. Please try again.");
+    } finally {
+      setGoogleSubmitting(false);
     }
   }
 
@@ -179,7 +185,7 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
           {errors.password && <p id="signin-password-error" className="text-xs text-destructive" role="alert">{errors.password}</p>}
         </div>
 
-        <Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition hover:bg-[#4338A8] dark:hover:bg-[#C4BFFF] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+          <Button type="submit" disabled={submitting || googleSubmitting} className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition hover:bg-[#4338A8] dark:hover:bg-[#C4BFFF] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           {submitting ? <><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Signing in...</> : <>Sign In <ArrowRight className="size-4" aria-hidden="true" /></>}
         </Button>
       </form>
@@ -189,8 +195,8 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
           <div className="my-5 flex items-center gap-3 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
             <span className="h-px flex-1 bg-border" /> OR <span className="h-px flex-1 bg-border" />
           </div>
-          <Button type="button" variant="outline" disabled={submitting} onClick={handleGoogleSignIn} className="h-12 w-full rounded-xl border-border bg-card text-sm font-medium text-foreground hover:bg-muted">
-            <span aria-hidden="true" className="mr-1 font-bold text-[#4285F4]">G</span> Continue with Google
+          <Button type="button" variant="outline" disabled={submitting || googleSubmitting} onClick={handleGoogleSignIn} className="h-12 w-full rounded-xl border-border bg-card text-sm font-medium text-foreground hover:bg-muted">
+            {googleSubmitting ? <><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Connecting to Google…</> : <><span aria-hidden="true" className="mr-1 font-bold text-[#4285F4]">G</span> Continue with Google</>}
           </Button>
         </>
       )}

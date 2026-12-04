@@ -13,6 +13,14 @@ export type ServiceCategory = (typeof serviceCategories)[number];
 export type ServiceMode = (typeof serviceModes)[number];
 export type ServiceApprovalStatus = "pending" | "approved" | "rejected";
 
+export type ServiceReview = {
+  id: string;
+  customerName: string;
+  rating: number;
+  review: string;
+  reviewedAt?: string | null;
+};
+
 export type Service = {
   id: string;
   title: string;
@@ -24,6 +32,10 @@ export type Service = {
   serviceMode: ServiceMode;
   serviceArea: string;
   technicianName: string;
+  technicianPlan?: "free" | "pro";
+  averageRating?: number | null;
+  reviewCount?: number;
+  reviews?: ServiceReview[];
   createdAt?: string;
 };
 

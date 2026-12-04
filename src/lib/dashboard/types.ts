@@ -1,5 +1,6 @@
 export type BookingStatus = "requested" | "accepted" | "in-progress" | "completed" | "rejected" | "cancelled";
 export type PaymentStatus = "paid" | "unpaid";
+export type BookingHistoryEvent = { status: string; changedAt?: string | Date };
 
 export type Booking = {
   _id: string;
@@ -21,6 +22,12 @@ export type Booking = {
   status: BookingStatus;
   paymentStatus?: PaymentStatus;
   createdAt?: string;
+  statusHistory?: BookingHistoryEvent[];
+  rating?: number;
+  review?: string;
+  reviewedAt?: string;
+  paidAt?: string;
+  transactionId?: string;
 };
 
 export type BookingCounts = {

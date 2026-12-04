@@ -6,7 +6,11 @@ export function StatusTimeline() {
   return (
     <section className="bg-background px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading eyebrow="Repair Updates" title="Follow Every Step of Your Repair" />
+        <SectionHeading
+          eyebrow="Repair Updates"
+          title="Know what is happening at every stage"
+          description="Your booking status moves forward as the technician reviews and completes the repair. Check My Bookings for the latest update."
+        />
 
         <ol className="relative mt-9 grid gap-5 before:absolute before:bottom-7 before:left-[15px] before:top-7 before:w-px before:bg-border sm:mt-12 md:grid-cols-5 md:gap-4 md:before:bottom-auto md:before:left-[8%] md:before:right-[8%] md:before:top-[17px] md:before:h-px md:before:w-auto">
           {repairStatuses.map((status, index) => (
@@ -37,13 +41,13 @@ export function StatusTimeline() {
           ))}
         </ol>
 
-        <div className="mt-8 rounded-2xl border border-border bg-card p-4 sm:mt-10 sm:p-5">
+        <div className="mt-8 rounded-2xl border border-border bg-[#F2F0FA] p-4 dark:bg-[#211B35] sm:mt-10 sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            Other outcomes
+            If a request cannot go ahead
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {otherRepairOutcomes.map((outcome) => (
-              <div key={outcome.title} className="flex items-start gap-3 rounded-xl bg-muted/60 p-3.5">
+              <div key={outcome.title} className="flex items-start gap-3 rounded-xl border border-border/70 bg-card p-3.5">
                 <span
                   className="mt-0.5 inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold"
                   style={{ backgroundColor: outcome.tint, color: outcome.textColor }}

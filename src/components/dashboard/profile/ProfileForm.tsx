@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import { updateProfile, type SavedProfile } from "@/lib/actions/profile";
-import { uploadImage } from "@/lib/uploadImage";
+import { uploadImage } from "@/lib/api/upload-image";
 import type { UserRole } from "@/lib/roles";
 
 type FormValues = { name: string; phone: string; area: string; bio: string };

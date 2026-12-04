@@ -1,8 +1,10 @@
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   LayoutDashboard,
+  LoaderCircle,
   LogOut,
   UserRoundPen,
 } from "lucide-react";
@@ -19,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
 
 export type NavbarUser = {
   name?: string | null;
@@ -46,7 +49,7 @@ function UserAvatar({ user, large = false }: { user: NavbarUser; large?: boolean
   );
 }
 
-function ProfileDropdown({ user, onSignOut }: { user: NavbarUser; onSignOut: () => void }) {
+function ProfileDropdown({ user, onSignOut, signingOut }: { user: NavbarUser; onSignOut: () => void; signingOut: boolean }) {
   const role = roleFor(user);
   const dashboardHref = `/dashboard/${role}`;
 
@@ -75,8 +78,8 @@ function ProfileDropdown({ user, onSignOut }: { user: NavbarUser; onSignOut: () 
           <UserRoundPen className="size-4 text-muted-foreground" aria-hidden="true" />Update Profile
         </DropdownMenuItem>
         <DropdownMenuSeparator className="my-1 bg-border" />
-        <DropdownMenuItem onClick={onSignOut} className="min-h-10 gap-2.5 rounded-lg px-2.5 text-destructive focus:text-destructive">
-          <LogOut className="size-4" aria-hidden="true" />Sign Out
+        <DropdownMenuItem onClick={onSignOut} disabled={signingOut} className="min-h-10 gap-2.5 rounded-lg px-2.5 text-destructive focus:text-destructive">
+          {signingOut ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <LogOut className="size-4" aria-hidden="true" />}{signingOut ? "Signing out…" : "Sign Out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -95,14 +98,26 @@ export function NavbarAccount({
   onNavigate: () => void;
 }) {
   const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
     onNavigate();
-    await authClient.signOut();
-    router.replace("/");
+    try {
+      await authClient.signOut();
+      router.replace("/");
+    } catch {
+      setSigningOut(false);
+      toast.add({ title: "Unable to sign out", description: "Please try again.", type: "error" });
+    }
   };
 
   if (pending) {
-    return <div className={mobile ? "h-24" : "h-10 w-36 animate-pulse rounded-xl bg-muted"} aria-hidden="true" />;
+    return (
+      <div className={mobile ? "flex h-24 items-center px-2" : "flex h-10 w-36 items-center justify-center rounded-xl bg-muted"} role="status" aria-label="Loading account">
+        <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden="true" />
+      </div>
+    );
   }
 
   if (!user) {
@@ -119,7 +134,7 @@ export function NavbarAccount({
     );
   }
 
-  if (!mobile) return <ProfileDropdown user={user} onSignOut={handleSignOut} />;
+  if (!mobile) return <ProfileDropdown user={user} onSignOut={handleSignOut} signingOut={signingOut} />;
 
   const role = roleFor(user);
   return (
@@ -131,7 +146,7 @@ export function NavbarAccount({
       <div className="grid gap-1">
         <Link href={`/dashboard/${role}`} onClick={onNavigate} className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm text-foreground hover:bg-secondary"><LayoutDashboard className="size-4 text-primary" aria-hidden="true" />Dashboard</Link>
         <Link href="/dashboard/profile" onClick={onNavigate} className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm text-foreground hover:bg-secondary"><UserRoundPen className="size-4 text-primary" aria-hidden="true" />Update Profile</Link>
-        <button type="button" onClick={handleSignOut} className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-left text-sm text-destructive hover:bg-destructive/5"><LogOut className="size-4" aria-hidden="true" />Sign Out</button>
+        <button type="button" onClick={handleSignOut} disabled={signingOut} className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-left text-sm text-destructive hover:bg-destructive/5 disabled:cursor-wait disabled:opacity-70">{signingOut ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <LogOut className="size-4" aria-hidden="true" />}{signingOut ? "Signing out…" : "Sign Out"}</button>
       </div>
     </div>
   );

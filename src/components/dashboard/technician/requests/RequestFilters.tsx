@@ -1,6 +1,8 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { LoaderCircle, Search, X } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,13 +10,30 @@ import type { BookingStatus } from "@/lib/dashboard/types";
 import type { RequestSort } from "@/app/dashboard/technician/requests/page";
 
 export function RequestFilters({ status, search, sort }: { status: "all" | BookingStatus; search: string; sort: RequestSort }) {
+  const router = useRouter();
+  const [isSearching, startSearch] = useTransition();
   const hasFilters = status !== "all" || search !== "" || sort !== "newest";
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const searchTerm = String(formData.get("search") || "").trim().slice(0, 100);
+    const params = new URLSearchParams();
+    if (status !== "all") params.set("status", status);
+    if (searchTerm) params.set("search", searchTerm);
+    if (sort !== "newest") params.set("sort", sort);
+    const query = params.toString();
+
+    startSearch(() => {
+      router.push(`/dashboard/technician/requests${query ? `?${query}` : ""}`, { scroll: false });
+    });
+  };
+
   return <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-    <form method="get" action="/dashboard/technician/requests" className="flex min-w-0 flex-1 gap-2">
+    <form key={search} onSubmit={submitSearch} action="/dashboard/technician/requests" className="flex min-w-0 flex-1 gap-2">
       {status !== "all" && <input type="hidden" name="status" value={status} />}
       {sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
       <label className="relative min-w-0 flex-1"><span className="sr-only">Search by service or customer name</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><Input name="search" defaultValue={search} maxLength={100} placeholder="Search by service or customer name..." className="min-h-11 rounded-xl border-border bg-card pl-9" /></label>
-      <Button type="submit" variant="outline" className="min-h-11 shrink-0 rounded-xl px-4">Search</Button>
+      <Button type="submit" variant="outline" disabled={isSearching} aria-busy={isSearching} className="min-h-11 shrink-0 rounded-xl px-4">{isSearching ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}{isSearching ? "Searching…" : "Search"}</Button>
     </form>
     <form method="get" action="/dashboard/technician/requests" className="flex items-center gap-2">
       {status !== "all" && <input type="hidden" name="status" value={status} />}

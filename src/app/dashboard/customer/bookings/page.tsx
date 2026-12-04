@@ -39,7 +39,7 @@ export default async function CustomerBookingsPage({ searchParams }: { searchPar
 
   return (
     <section className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-      <BookingsHeader count={data.counts.all} />
+      <BookingsHeader />
       <BookingHighlights highlights={data.highlights} />
       <BookingStatusTabs counts={data.counts} selected={status} />
       {data.bookings.length > 0 ? (

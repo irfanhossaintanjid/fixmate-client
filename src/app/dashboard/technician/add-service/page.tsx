@@ -5,13 +5,16 @@ import { ApprovalNotice } from "@/components/dashboard/technician/ApprovalNotice
 import { SubmissionGuidelines } from "@/components/dashboard/technician/SubmissionGuidelines";
 import { TechnicianInfoCard } from "@/components/dashboard/technician/TechnicianInfoCard";
 import { buttonVariants } from "@/components/ui/button";
-import { getDashboardSession } from "@/lib/dashboard/server-api";
+import { dashboardFetch, getDashboardSession } from "@/lib/dashboard/server-api";
+import type { TechnicianService } from "@/types/service";
 
 export const metadata = { title: "Add a Service | FixMate" };
 
 export default async function AddTechnicianServicePage() {
   const session = await getDashboardSession();
   if (!session) return null;
+  const existing = await dashboardFetch<{ services: TechnicianService[] }>("services/technician");
+  const plan = session.user.plan === "pro" ? "pro" : "free";
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
@@ -26,7 +29,7 @@ export default async function AddTechnicianServicePage() {
         </div>
       </header>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
-        <AddServiceForm />
+        <AddServiceForm plan={plan} serviceCount={existing.services.length} />
         <aside className="space-y-5 xl:sticky xl:top-20">
           <TechnicianInfoCard name={session.user.name || "FixMate technician"} email={session.user.email} />
           <SubmissionGuidelines />

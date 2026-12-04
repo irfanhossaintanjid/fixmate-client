@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import Navber from "@/components/Navber";
+import Navbar from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toast";
 
@@ -26,7 +26,7 @@ function SiteChromeContent({ children }: { children: React.ReactNode }) {
         <main>{children}</main>
       ) : (
         <>
-          <Navber />
+          <Navbar />
           <main>{children}</main>
           <Footer />
         </>

@@ -20,6 +20,11 @@ export default function AdminDashboardLoading() {
           />
         ))}
       </section>
+      <section aria-label="Loading dashboard charts" className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
+        <div className="h-[340px] animate-pulse rounded-2xl bg-card ring-1 ring-border" />
+        <div className="h-[340px] animate-pulse rounded-2xl bg-card ring-1 ring-border" />
+      </section>
+      <div aria-label="Loading pending services" className="h-[280px] animate-pulse rounded-2xl bg-card ring-1 ring-border" />
     </main>
   );
 }

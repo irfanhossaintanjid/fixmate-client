@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { cancelCustomerBooking, createCustomerCheckoutSession } from "@/lib/actions/bookings";
 import { ServiceThumbnail } from "@/components/dashboard/ServiceThumbnail";
 import { formatCurrency, formatDate } from "@/lib/dashboard/format";
+import { BookingExtras } from "@/components/dashboard/customer/BookingExtras";
 
 export function BookingActions({ booking, onChanged, fullWidth = false }: { booking: Booking; onChanged?: () => void; fullWidth?: boolean }) {
   const router = useRouter();
@@ -111,5 +112,8 @@ export function BookingActions({ booking, onChanged, fullWidth = false }: { book
       {busy ? <><LoaderCircle className="animate-spin" /> Starting…</> : "Pay Now"}
     </Button>
   );
+  if (booking.status === "completed" && booking.paymentStatus === "paid") {
+    return <BookingExtras booking={booking} fullWidth={fullWidth} />;
+  }
   return null;
 }

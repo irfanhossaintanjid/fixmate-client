@@ -17,6 +17,7 @@ export type CreateRepairBookingInput = {
 type CustomerRequest = { ok: true; token: string; baseUrl: string } | { ok: false; error: string };
 type TechnicianRequest = { ok: true; token: string; baseUrl: string } | { ok: false; error: string };
 export type TechnicianBookingStatus = "accepted" | "rejected" | "in-progress" | "completed";
+export type CustomerBookingReview = { rating: number; review: string };
 
 const bookingIdPattern = /^[a-f\d]{24}$/i;
 
@@ -141,6 +142,58 @@ export async function cancelCustomerBooking(bookingId: string): Promise<ActionRe
     return { ok: true };
   } catch {
     return { ok: false, message: "Unable to cancel this request. Please try again." };
+  }
+}
+
+export async function submitCustomerBookingReview(
+  bookingId: string,
+  input: CustomerBookingReview,
+): Promise<ActionResult> {
+  if (!bookingIdPattern.test(bookingId)) return { ok: false, message: "This booking could not be found." };
+  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
+    return { ok: false, message: "Choose a rating from 1 to 5 stars." };
+  }
+  const review = input.review.trim();
+  if (!review || review.length > 500) return { ok: false, message: "Write a review of 1 to 500 characters." };
+  const request = await getCustomerRequest();
+  if (!request.ok) return { ok: false, message: request.error };
+
+  try {
+    const response = await fetch(`${request.baseUrl}/api/bookings/${bookingId}/review`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${request.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ rating: input.rating, review }),
+      cache: "no-store",
+    });
+    if (!response.ok) return { ok: false, message: (await readMessage(response)) || "Unable to save your review. Please try again." };
+    revalidatePath("/dashboard/customer/bookings");
+    revalidatePath("/services");
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Unable to save your review. Please try again." };
+  }
+}
+
+export async function createTechnicianProCheckout(): Promise<CheckoutResult> {
+  const request = await getTechnicianRequest();
+  if (!request.ok) return { ok: false, message: request.error };
+  try {
+    const response = await fetch(`${request.baseUrl}/api/payments/technician-subscription`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${request.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+      cache: "no-store",
+    });
+    if (!response.ok) return { ok: false, message: (await readMessage(response)) || "Unable to start the Pro subscription." };
+    const result = await response.json() as { url?: unknown };
+    if (typeof result.url !== "string") return { ok: false, message: "Unable to start the Pro subscription." };
+    const checkoutUrl = new URL(result.url);
+    if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "checkout.stripe.com") {
+      return { ok: false, message: "Unable to start the Pro subscription." };
+    }
+    return { ok: true, url: checkoutUrl.toString() };
+  } catch {
+    return { ok: false, message: "Unable to start the Pro subscription." };
   }
 }
 

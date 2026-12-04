@@ -1,10 +1,12 @@
-import { CalendarDays } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import { BookingActions } from "@/components/dashboard/BookingActions";
 import { ServiceThumbnail } from "@/components/dashboard/ServiceThumbnail";
 import { PaymentBadge, StatusBadge } from "@/components/ui/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDate } from "@/lib/dashboard/format";
 import type { Booking } from "@/lib/dashboard/types";
+import { BookingTimeline } from "@/components/dashboard/customer/BookingTimeline";
 
 export function BookingCard({ booking }: { booking: Booking }) {
   const title = booking.serviceTitle || "Repair service";
@@ -14,7 +16,7 @@ export function BookingCard({ booking }: { booking: Booking }) {
       <CardContent className="space-y-4 p-4">
         <div className="flex items-start gap-3">
           <ServiceThumbnail src={booking.serviceImage} alt={title} className="size-12 rounded-xl" />
-          <div className="min-w-0 flex-1"><h2 className="line-clamp-2 text-sm font-semibold text-foreground">{title}</h2><p className="mt-1 truncate text-xs text-muted-foreground">{categoryLine}</p></div>
+          <div className="min-w-0 flex-1"><h2 className="line-clamp-2 text-sm font-semibold text-foreground">{title}</h2><p className="mt-1 truncate text-xs text-muted-foreground">{categoryLine}</p><BookingServiceDetailsButton serviceId={booking.serviceId} title={title} /></div>
         </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-4 border-t border-border pt-3">
           <Field label="Technician"><TechnicianName name={booking.technicianName} /></Field>
@@ -23,9 +25,24 @@ export function BookingCard({ booking }: { booking: Booking }) {
           <Field label="Status"><StatusBadge status={booking.status} /></Field>
           <Field label="Payment"><PaymentState booking={booking} /></Field>
         </div>
+        <BookingTimeline booking={booking} />
         <BookingActions booking={booking} fullWidth />
       </CardContent>
     </Card>
+  );
+}
+
+export function BookingServiceDetailsButton({ serviceId, title }: { serviceId?: string; title: string }) {
+  if (!serviceId) return null;
+
+  return (
+    <Link
+      href={`/services/${encodeURIComponent(serviceId)}`}
+      aria-label={`View details for ${title}`}
+      className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs font-medium text-primary underline underline-offset-2 hover:text-[#4338A8] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:text-[#C4BFFF]"
+    >
+      View details <ArrowRight className="size-3.5" aria-hidden="true" />
+    </Link>
   );
 }
 

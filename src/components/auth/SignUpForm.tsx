@@ -16,7 +16,7 @@ import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath } from "@/lib/roles";
 import { isInternalRedirect, validateSignUp, validateSignUpField, type SignUpErrors, type SignUpValues } from "@/lib/validation/auth";
-import { uploadImage } from "@/lib/uploadImage";
+import { uploadImage } from "@/lib/api/upload-image";
 
 type SignUpFormProps = { redirectTo?: string; queryString: string; showGoogleSignIn?: boolean; googleError?: string };
 
@@ -28,6 +28,7 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, 
   const [touched, setTouched] = useState<Partial<Record<keyof SignUpValues, boolean>>>({});
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
   const [submissionStage, setSubmissionStage] = useState<"idle" | "uploading" | "creating">("idle");
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const isSubmitting = submissionStage !== "idle";
   const googleDestination = isInternalRedirect(redirectTo) ? redirectTo : getDashboardPath(role);
   const googleErrorParams = new URLSearchParams(queryString);
@@ -48,6 +49,7 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting || googleSubmitting) return;
     const nextErrors = validateSignUp(values);
     setTouched({ name: true, email: true, password: true });
     setErrors(nextErrors);
@@ -107,6 +109,8 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, 
   }
 
   async function handleGoogleSignIn() {
+    if (googleSubmitting || isSubmitting) return;
+    setGoogleSubmitting(true);
     try {
       const result = await authClient.signIn.social({
         provider: "google",
@@ -119,6 +123,8 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, 
       }
     } catch {
       toast.add({ title: "Unable to continue with Google", description: "Something went wrong. Please try again.", type: "error" });
+    } finally {
+      setGoogleSubmitting(false);
     }
   }
 
@@ -152,10 +158,10 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, 
       )}
 
       <form onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={isSubmitting} className="space-y-4 border-0 p-0">
+        <fieldset disabled={isSubmitting || googleSubmitting} className="space-y-4 border-0 p-0">
         <AvatarUpload file={profilePhoto} onChange={setProfilePhoto} disabled={isSubmitting} />
 
-        <fieldset disabled={isSubmitting} className="min-w-0">
+        <fieldset disabled={isSubmitting || googleSubmitting} className="min-w-0">
           <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-foreground">Select your role</legend>
           <RoleSelector value={role} onChange={setRole} />
         </fieldset>
@@ -210,7 +216,7 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, 
           <PasswordRules password={values.password} />
         </div>
 
-        <Button type="submit" disabled={isSubmitting} className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition hover:bg-[#4338A8] dark:hover:bg-[#C4BFFF] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+        <Button type="submit" disabled={isSubmitting || googleSubmitting} className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition hover:bg-[#4338A8] dark:hover:bg-[#C4BFFF] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
           {isSubmitting ? <><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> {submissionStage === "uploading" ? "Uploading photo..." : "Creating account..."}</> : <>Create Account <ArrowRight className="size-4" aria-hidden="true" /></>}
         </Button>
         </fieldset>
@@ -221,8 +227,8 @@ export function SignUpForm({ redirectTo, queryString, showGoogleSignIn = false, 
           <div className="my-4 flex items-center gap-3 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
             <span className="h-px flex-1 bg-border" /> OR <span className="h-px flex-1 bg-border" />
           </div>
-          <Button type="button" variant="outline" disabled={isSubmitting} onClick={handleGoogleSignIn} className="h-11 w-full rounded-xl border-border bg-card text-xs font-medium text-foreground hover:bg-muted">
-            <span aria-hidden="true" className="mr-1 font-bold text-[#4285F4]">G</span> Continue with Google
+          <Button type="button" variant="outline" disabled={isSubmitting || googleSubmitting} onClick={handleGoogleSignIn} className="h-11 w-full rounded-xl border-border bg-card text-xs font-medium text-foreground hover:bg-muted">
+            {googleSubmitting ? <><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Connecting to Google…</> : <><span aria-hidden="true" className="mr-1 font-bold text-[#4285F4]">G</span> Continue with Google</>}
           </Button>
         </>
       )}

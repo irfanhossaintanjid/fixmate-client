@@ -9,9 +9,13 @@ export function AboutFAQ() {
   const [openQuestion, setOpenQuestion] = useState<string | null>(null);
 
   return (
-    <section className="bg-background px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+    <section className="bg-[#F2F0FA] px-5 py-16 dark:bg-[#211B35] sm:px-8 sm:py-20 lg:px-10 lg:py-24">
       <div className="mx-auto max-w-3xl">
-        <SectionHeading eyebrow="FAQ" title="Frequently Asked Questions" />
+        <SectionHeading
+          eyebrow="Need to Know"
+          title="Frequently asked questions"
+          description="A few quick answers about requests, repair updates, and when payment is due."
+        />
         <div className="mt-8 divide-y divide-border rounded-2xl border border-border bg-card px-4 sm:mt-10 sm:px-6">
           {aboutFAQs.map((faq, index) => {
             const isOpen = openQuestion === faq.question;

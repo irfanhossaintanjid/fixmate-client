@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, Fan, Laptop, MapPin, Refrigerator, Smartphone, Tv, WashingMachine, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarClock, Fan, Laptop, MapPin, Refrigerator, Smartphone, Star, Tv, WashingMachine, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { RepairBooking } from "@/components/services/RepairBooking";
 import { formatCurrency } from "@/lib/dashboard/format";
 import type { Service } from "@/types/service";
@@ -67,7 +67,8 @@ export function ServiceDetails({ service }: { service: Service }) {
               <div className="mt-auto pt-7">
                 <div className="mb-4 rounded-xl bg-secondary/60 p-4">
                   <p className="text-xs font-medium text-muted-foreground">Provided by</p>
-                  <p className="mt-1 text-sm font-semibold text-foreground">{service.technicianName}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">{service.technicianName}{service.technicianPlan === "pro" ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><BadgeCheck className="size-3.5" aria-hidden="true" />Verified Pro</span> : null}</p>
+                  {typeof service.averageRating === "number" && (service.reviewCount ?? 0) > 0 ? <p className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground"><Star className="size-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />{service.averageRating.toFixed(1)} · {service.reviewCount} {service.reviewCount === 1 ? "review" : "reviews"}</p> : null}
                 </div>
                 <RepairBooking service={service} />
                 <Link href="/services" className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -78,9 +79,72 @@ export function ServiceDetails({ service }: { service: Service }) {
             </div>
           </div>
         </article>
+        <CustomerReviews service={service} />
       </div>
     </section>
   );
+}
+
+function CustomerReviews({ service }: { service: Service }) {
+  const reviews = service.reviews || [];
+  const reviewCount = service.reviewCount || 0;
+
+  return (
+    <section aria-labelledby="customer-reviews-heading" className="mt-8 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
+      <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Customer feedback</p>
+          <h2 id="customer-reviews-heading" className="mt-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl">Customer Reviews</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Reviews from customers after completed and paid repairs.</p>
+        </div>
+        {reviewCount > 0 ? (
+          <div className="flex items-center gap-2 self-start rounded-xl bg-secondary/70 px-3 py-2 sm:self-auto">
+            <Star className="size-5 fill-amber-400 text-amber-500" aria-hidden="true" />
+            <span className="text-lg font-bold tabular-nums text-foreground">{service.averageRating?.toFixed(1) || "0.0"}</span>
+            <span className="text-sm text-muted-foreground">· {reviewCount} {reviewCount === 1 ? "review" : "reviews"}</span>
+          </div>
+        ) : null}
+      </div>
+
+      {reviews.length ? (
+        <div className="grid gap-4 pt-5 md:grid-cols-2">
+          {reviews.map((review) => (
+            <article key={review.id} className="rounded-2xl border border-border bg-background p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EEE9FF] text-xs font-semibold text-[#5145CD] dark:bg-[#403953] dark:text-[#C4BFFF]" aria-hidden="true">
+                    {review.customerName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "FM"}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold text-foreground">{review.customerName}</h3>
+                    {review.reviewedAt ? <p className="mt-0.5 text-xs text-muted-foreground">{formatReviewDate(review.reviewedAt)}</p> : null}
+                  </div>
+                </div>
+                <span className="flex shrink-0 items-center gap-0.5" aria-label={`${review.rating} out of 5 stars`}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} className={`size-3.5 ${star <= review.rating ? "fill-amber-400 text-amber-500" : "text-muted-foreground/30"}`} aria-hidden="true" />
+                  ))}
+                </span>
+              </div>
+              <p className="mt-4 whitespace-pre-line break-words text-sm leading-6 text-muted-foreground">{review.review}</p>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="py-8 text-center">
+          <Star className="mx-auto size-7 text-muted-foreground/50" aria-hidden="true" />
+          <p className="mt-2 text-sm font-medium text-foreground">No reviews yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Customer reviews will appear here after a repair is completed and paid.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function formatReviewDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
 function InfoItem({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowRight,
+  BadgeCheck,
   Fan,
   Laptop,
   Refrigerator,
   Smartphone,
+  Star,
   Tv,
   WashingMachine,
   Zap,
@@ -43,6 +45,9 @@ export type ServiceCardProps = {
   mode: string;
   price: string;
   technician: string;
+  technicianPlan?: "free" | "pro";
+  averageRating?: number | null;
+  reviewCount?: number;
   location: string;
   image?: string;
   serviceId?: string;
@@ -56,6 +61,9 @@ export function ServiceCard({
   mode,
   price,
   technician,
+  technicianPlan,
+  averageRating,
+  reviewCount = 0,
   location,
   image,
   serviceId,
@@ -94,6 +102,7 @@ export function ServiceCard({
               {title}
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">{category} repair</p>
+            {typeof averageRating === "number" && reviewCount > 0 ? <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-foreground" aria-label={`Rated ${averageRating.toFixed(1)} out of 5 from ${reviewCount} reviews`}><Star className="size-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />{averageRating.toFixed(1)} <span className="font-normal text-muted-foreground">({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span></p> : null}
           </div>
           <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-medium text-secondary-foreground">
             {mode}
@@ -101,7 +110,7 @@ export function ServiceCard({
         </div>
 
         <div className="mt-4 space-y-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-          <p className="truncate">{technician}</p>
+          <p className="flex min-w-0 flex-wrap items-center gap-1.5 truncate">{technician}{technicianPlan === "pro" ? <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><BadgeCheck className="size-3" aria-hidden="true" />Verified Pro</span> : null}</p>
           <p className="truncate">{location}</p>
         </div>
 

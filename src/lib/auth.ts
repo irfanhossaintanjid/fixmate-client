@@ -79,6 +79,12 @@ export const auth = betterAuth({
       phone: { type: "string", required: false, input: true },
       area: { type: "string", required: false, input: true },
       bio: { type: "string", required: false, input: true },
+      plan: {
+        type: ["free", "pro"],
+        required: false,
+        defaultValue: "free",
+        input: false,
+      },
     },
   },
   hooks: {

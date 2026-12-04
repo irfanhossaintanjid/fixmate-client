@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AlertCircle, LoaderCircle, MapPin, PackageCheck, X } from "lucide-react";
 import { ServiceImageUpload } from "@/components/dashboard/technician/ServiceImageUpload";
 import { ServiceModeSelector } from "@/components/dashboard/technician/ServiceModeSelector";
@@ -12,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { createTechnicianService } from "@/lib/actions/services";
-import { uploadImage } from "@/lib/uploadImage";
+import { uploadImage } from "@/lib/api/upload-image";
 import { serviceCategories, type ServiceCategory, type ServiceMode } from "@/types/service";
 import { validateServiceField, validateServiceForm, type ServiceFormErrors, type ServiceFormField, type ServiceFormValues } from "@/lib/validation/service";
 
@@ -21,7 +22,7 @@ type Field = ServiceFormField;
 type Errors = ServiceFormErrors;
 const initialValues: Values = { title: "", category: "", description: "", basePrice: "", estimatedDuration: "", serviceMode: "", serviceArea: "" };
 
-export function AddServiceForm() {
+export function AddServiceForm({ plan, serviceCount }: { plan: "free" | "pro"; serviceCount: number }) {
   const router = useRouter();
   const [values, setValues] = useState(initialValues);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
@@ -33,6 +34,7 @@ export function AddServiceForm() {
   const [progress, setProgress] = useState<"upload" | "save" | null>(null);
   const previewRef = useRef<string | null>(null);
   const submissionLock = useRef(false);
+  const freeLimitReached = plan === "free" && serviceCount >= 3;
 
   useEffect(() => () => { if (previewRef.current) URL.revokeObjectURL(previewRef.current); }, []);
 
@@ -58,6 +60,10 @@ export function AddServiceForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (freeLimitReached) {
+      toast.add({ title: "Free listing limit reached", description: "Upgrade to Pro to add unlimited services.", type: "error" });
+      return;
+    }
     if (submissionLock.current) return;
     const nextErrors = validateServiceForm(values, Boolean(image));
     setTouched({ title: true, category: true, description: true, basePrice: true, estimatedDuration: true, serviceMode: true, serviceArea: true, image: true });
@@ -107,6 +113,9 @@ export function AddServiceForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <div className={`rounded-2xl border p-4 text-sm ${plan === "pro" ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200" : freeLimitReached ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200" : "border-border bg-card text-muted-foreground"}`}>
+          {plan === "pro" ? "Verified Pro plan · Unlimited service listings" : freeLimitReached ? <>The Free plan includes up to 3 services. <Link href="/dashboard/technician" className="font-semibold underline underline-offset-4">Upgrade to Pro</Link> to add more.</> : `Free plan · ${serviceCount} of 3 service listings used.`}
+        </div>
         <Card className="rounded-2xl border-border bg-card shadow-sm">
           <CardHeader className="border-b border-border/70 px-5 py-4 sm:px-6"><CardTitle className="text-base font-semibold">Basic Service Information</CardTitle><CardDescription className="text-xs">Describe the repair service customers can request.</CardDescription></CardHeader>
           <CardContent className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
@@ -155,7 +164,7 @@ export function AddServiceForm() {
 
         <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" onClick={() => router.push("/dashboard/technician/my-services")} disabled={submitting} className="min-h-11 rounded-xl px-5"><X className="size-4" aria-hidden="true" /> Cancel</Button>
-          <Button type="submit" disabled={submitting} className="min-h-11 rounded-xl bg-primary px-5 text-primary-foreground hover:bg-[#4338A8] disabled:opacity-60">
+          <Button type="submit" disabled={submitting || freeLimitReached} className="min-h-11 rounded-xl bg-primary px-5 text-primary-foreground hover:bg-[#4338A8] disabled:opacity-60">
             {submitting ? <><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> {progress === "upload" ? "Uploading image..." : "Publishing service..."}</> : <><PackageCheck className="size-4" aria-hidden="true" /> Publish Service</>}
           </Button>
         </div>

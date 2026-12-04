@@ -149,7 +149,7 @@ export function RepairBooking({ service }: { service: Service }) {
         disabled={isPending}
         className="min-h-11 w-full rounded-xl bg-primary text-primary-foreground hover:bg-[#4338A8] dark:hover:bg-[#C4BFFF]"
       >
-        {isPending ? "Checking account…" : "Request Repair"}
+        {isPending ? <><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Checking account…</> : "Request Repair"}
       </Button>
 
       {bookingSubmitted ? (

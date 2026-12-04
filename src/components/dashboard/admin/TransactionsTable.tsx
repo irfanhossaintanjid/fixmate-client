@@ -20,7 +20,7 @@ export function TransactionsTable({ payments }: { payments: AdminTransaction[] }
         <div className="p-3 sm:p-5">
           <EmptyState
             title="No transactions yet"
-            description="Payments appear here after customers pay for completed jobs."
+            description="Successful customer and technician payments will appear here."
             showAction={false}
           />
         </div>
