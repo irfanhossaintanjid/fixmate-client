@@ -4,7 +4,19 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
-const client = new MongoClient(process.env.MONGODB_URI as string);
+// Reuse one MongoClient for this server runtime. App Router route bundles can
+// evaluate this module more than once; separate clients can leave auth requests
+// using a closed topology in warm serverless instances.
+const globalForMongo = globalThis as typeof globalThis & {
+  fixmateAuthMongoClient?: MongoClient;
+};
+
+const client = globalForMongo.fixmateAuthMongoClient ?? new MongoClient(process.env.MONGODB_URI as string);
+globalForMongo.fixmateAuthMongoClient = client;
+// Start the connection before Better Auth's Mongo adapter begins creating its
+// indexes. Without this, a cold serverless render can initialize its adapter
+// against a closed topology and then keep using that failed client.
+await client.connect();
 export const db = client.db("fixmate");
 
 const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")

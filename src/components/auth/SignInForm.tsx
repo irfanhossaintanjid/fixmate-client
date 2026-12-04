@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
-import { getDashboardPath } from "@/lib/roles";
+import { getDashboardRedirectPath } from "@/lib/roles";
 import { isInternalRedirect } from "@/lib/validation/auth";
 
 type SignInFormProps = { redirectTo?: string; queryString: string; showGoogleSignIn?: boolean; googleError?: string };
@@ -30,7 +30,7 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const signUpHref = queryString ? `/sign-up?${queryString}` : "/sign-up";
-  const googleDestination = isInternalRedirect(redirectTo) ? redirectTo : "/";
+  const googleDestination = isInternalRedirect(redirectTo) ? redirectTo : "/dashboard/customer";
   const googleErrorParams = new URLSearchParams(queryString);
   googleErrorParams.delete("googleError");
   googleErrorParams.delete("error");
@@ -74,9 +74,17 @@ export function SignInForm({ redirectTo, queryString, showGoogleSignIn = false, 
       }
 
       toast.add({ title: "Signed in successfully", type: "success" });
-      const destination = isInternalRedirect(redirectTo)
-        ? redirectTo
-        : getDashboardPath(result.data?.user?.role);
+      let signedInRole = result.data?.user?.role;
+      try {
+        const sessionResult = await authClient.getSession();
+        signedInRole = sessionResult.data?.user?.role ?? signedInRole;
+      } catch {
+        // Fall back to the role returned by the sign-in response.
+      }
+      const destination = getDashboardRedirectPath(
+        signedInRole,
+        isInternalRedirect(redirectTo) ? redirectTo : undefined,
+      );
       router.replace(destination);
       router.refresh();
     } catch {
