@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, CalendarClock, Fan, Laptop, MapPin, Refrigerator, Smartphone, Star, Tv, WashingMachine, Wrench, Zap, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarClock, Fan, Laptop, Mail, MapPin, Refrigerator, Smartphone, Star, Tv, WashingMachine, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { RepairBooking } from "@/components/services/RepairBooking";
 import { formatCurrency } from "@/lib/dashboard/format";
 import type { Service } from "@/types/service";
@@ -68,6 +68,14 @@ export function ServiceDetails({ service }: { service: Service }) {
                 <div className="mb-4 rounded-xl bg-secondary/60 p-4">
                   <p className="text-xs font-medium text-muted-foreground">Provided by</p>
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">{service.technicianName}{service.technicianPlan === "pro" ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"><BadgeCheck className="size-3.5" aria-hidden="true" />Verified Pro</span> : null}</p>
+                  {service.technicianEmail ? (
+                    <a href={`mailto:${service.technicianEmail}`} className="mt-2 inline-flex min-h-8 max-w-full items-center gap-2 break-all text-sm font-medium text-primary underline underline-offset-2 hover:text-[#4338A8] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:text-[#C4BFFF]">
+                      <Mail className="size-4 shrink-0" aria-hidden="true" />
+                      {service.technicianEmail}
+                    </a>
+                  ) : (
+                    <p className="mt-2 text-xs text-muted-foreground">Technician email is not available.</p>
+                  )}
                   {typeof service.averageRating === "number" && (service.reviewCount ?? 0) > 0 ? <p className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground"><Star className="size-3.5 fill-amber-400 text-amber-500" aria-hidden="true" />{service.averageRating.toFixed(1)} · {service.reviewCount} {service.reviewCount === 1 ? "review" : "reviews"}</p> : null}
                 </div>
                 <RepairBooking service={service} />

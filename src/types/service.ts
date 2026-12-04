@@ -32,6 +32,7 @@ export type Service = {
   serviceMode: ServiceMode;
   serviceArea: string;
   technicianName: string;
+  technicianEmail?: string;
   technicianPlan?: "free" | "pro";
   averageRating?: number | null;
   reviewCount?: number;

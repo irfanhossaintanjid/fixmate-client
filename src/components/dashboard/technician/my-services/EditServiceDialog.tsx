@@ -19,7 +19,11 @@ import { serviceCategories, type ServiceCategory, type ServiceMode, type Technic
 function serviceValues(service: TechnicianService): ServiceFormValues {
   return {
     title: service.title || "",
-    category: service.category || "",
+    // Older listings may contain a category that is no longer supported.
+    // Do not let a controlled select silently keep and submit that legacy value.
+    category: serviceCategories.some((category) => category === service.category)
+      ? service.category
+      : "",
     description: service.description || "",
     basePrice: String(service.basePrice ?? ""),
     estimatedDuration: service.estimatedDuration || "",
@@ -132,7 +136,19 @@ export function EditServiceDialog({ service }: { service: TechnicianService }) {
       <form onSubmit={save} noValidate className="space-y-5 px-5 py-4 sm:px-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="edit-title" label="Service Title" error={touched.title ? errors.title : undefined}><Input id="edit-title" value={values.title} onChange={(e) => changeValue("title", e.target.value)} onBlur={() => blurField("title")} maxLength={100} aria-invalid={Boolean(touched.title && errors.title)} className="min-h-11 rounded-xl bg-background" /></Field>
-          <Field id="edit-category" label="Service Category" error={touched.category ? errors.category : undefined}><select id="edit-category" value={values.category} onChange={(e) => changeValue("category", e.target.value as ServiceCategory | "")} onBlur={() => blurField("category")} aria-invalid={Boolean(touched.category && errors.category)} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">{serviceCategories.map((category) => <option key={category} value={category}>{category}</option>)}</select></Field>
+          <div className="space-y-2">
+            <Field id="edit-category" label="Service Category" error={touched.category ? errors.category : undefined}>
+              <select id="edit-category" value={values.category} onChange={(e) => changeValue("category", e.target.value as ServiceCategory | "")} onBlur={() => blurField("category")} aria-invalid={Boolean(touched.category && errors.category)} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <option value="">Choose a category</option>
+                {serviceCategories.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </Field>
+            {service.category && !serviceCategories.some((category) => category === service.category) && (
+              <p className="text-xs text-muted-foreground">
+                This service has an outdated category ({service.category}). Choose a current category before saving.
+              </p>
+            )}
+          </div>
         </div>
         <Field id="edit-description" label="Service Description" error={touched.description ? errors.description : undefined}><Textarea id="edit-description" value={values.description} onChange={(e) => changeValue("description", e.target.value)} onBlur={() => blurField("description")} maxLength={2000} aria-invalid={Boolean(touched.description && errors.description)} className="min-h-28 rounded-xl bg-background" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">

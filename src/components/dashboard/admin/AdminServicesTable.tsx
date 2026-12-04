@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ServiceThumbnail } from "@/components/dashboard/ServiceThumbnail";
+import { AdminServiceDetailsDialog } from "@/components/dashboard/admin/AdminServiceDetailsDialog";
 import type { AdminService, AdminServiceApprovalStatus } from "@/types/admin-service";
 
 const statusLabels: Record<AdminServiceApprovalStatus, string> = {
@@ -119,6 +120,7 @@ export function AdminServicesTable({
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-foreground">{service.title}</p>
                       <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{service.description || "Repair service"}</p>
+                      <AdminServiceDetailsDialog service={service} />
                     </div>
                   </div>
                 </TableCell>

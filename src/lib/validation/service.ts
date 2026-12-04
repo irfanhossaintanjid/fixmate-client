@@ -1,4 +1,4 @@
-import type { ServiceCategory, ServiceMode } from "@/types/service";
+import { serviceCategories, type ServiceCategory, type ServiceMode } from "@/types/service";
 
 export type ServiceFormValues = {
   title: string;
@@ -19,7 +19,9 @@ export function validateServiceField(field: ServiceFormField, values: ServiceFor
     if (!title) return "Enter a service title.";
     if (title.length < 3 || title.length > 100) return "Title must be between 3 and 100 characters.";
   }
-  if (field === "category" && !values.category) return "Choose a service category.";
+  if (field === "category" && !serviceCategories.some((category) => category === values.category)) {
+    return "Choose a valid service category.";
+  }
   if (field === "description") {
     const description = values.description.trim();
     if (!description) return "Enter a service description.";
