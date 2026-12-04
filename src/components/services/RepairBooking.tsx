@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Info, LockKeyhole, LoaderCircle, Wrench, X } from "lucide-react";
+import { Info, LockKeyhole, LoaderCircle, Wrench, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -202,20 +202,17 @@ export function RepairBooking({ service }: { service: Service }) {
                 />
                 <div className="space-y-1.5">
                   <Label htmlFor="booking-date">Preferred Date</Label>
-                  <div className="relative">
-                    <Input
-                      id="booking-date"
-                      type="date"
-                      min={getTodayDate()}
-                      value={form.preferredDate}
-                      onChange={(event) => updateField("preferredDate", event.target.value)}
-                      aria-invalid={Boolean(errors.preferredDate)}
-                      aria-describedby={errors.preferredDate ? "booking-date-hint booking-date-error" : "booking-date-hint"}
-                      required
-                      className="h-11 rounded-xl border-border bg-background pr-10 text-sm aria-invalid:border-destructive"
-                    />
-                    <CalendarDays className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                  </div>
+                  <Input
+                    id="booking-date"
+                    type="date"
+                    min={getTodayDate()}
+                    value={form.preferredDate}
+                    onChange={(event) => updateField("preferredDate", event.target.value)}
+                    aria-invalid={Boolean(errors.preferredDate)}
+                    aria-describedby={errors.preferredDate ? "booking-date-hint booking-date-error" : "booking-date-hint"}
+                    required
+                    className="h-11 rounded-xl border-border bg-background text-sm aria-invalid:border-destructive"
+                  />
                   <p id="booking-date-hint" className="text-xs text-muted-foreground">Today or a future date</p>
                   {errors.preferredDate ? <FieldError id="booking-date-error" message={errors.preferredDate} /> : null}
                 </div>
